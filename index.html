@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FamFinance - Ứng dụng quản lý tài chính cá nhân và gia đình cao cấp, hỗ trợ thu chi, hạn mức ngân sách và báo cáo thông minh.">
+    <title>FamFinance - Quản Lý Tài Chính Gia Đình</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#8B5CF6"/>
+                                <stop offset="1" stop-color="#EC4899"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h2>FamFinance</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="transactions">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <span>Thu - Chi</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="reports">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <span>Báo cáo</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="budgets">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="12" y2="12"></line></svg>
+                    <span>Ngân sách</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <span>Gia đình & Cài đặt</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-avatar-badge" id="current-user-avatar">BT</div>
+                <div class="user-info">
+                    <p class="user-name" id="current-user-name">Bố Thắng</p>
+                    <p class="user-role">Chủ hộ</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="app-header">
+                <div class="header-welcome">
+                    <h1 id="greeting">Chào buổi tối, Gia đình!</h1>
+                    <p id="today-date">Thứ Sáu, 22 Tháng 5, 2026</p>
+                </div>
+                <div class="header-actions">
+                    <div class="user-selector">
+                        <label for="active-member-select">Đang thao tác:</label>
+                        <select id="active-member-select" class="premium-select">
+                            <!-- Members options will be loaded dynamically -->
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="btn-quick-add-trigger">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Ghi chép nhanh</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB CONTENT CONTAINER -->
+            <div class="content-body">
+                <!-- SECTION 1: DASHBOARD -->
+                <section id="tab-dashboard" class="tab-pane active">
+                    <!-- Stat Grid -->
+                    <div class="stat-grid">
+                        <div class="stat-card balance-card">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12" y2="18"></line></svg>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Số dư hiện tại</h3>
+                                <p class="stat-value" id="dashboard-balance">0đ</p>
+                                <span class="stat-change positive" id="dashboard-balance-sub">Tài sản tích lũy gia đình</span>
+                            </div>
+                            <div class="card-glow-bg"></div>
+                        </div>
+                        <div class="stat-card income-card">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Thu nhập tháng này</h3>
+                                <p class="stat-value text-emerald" id="dashboard-income">0đ</p>
+                                <span class="stat-change positive" id="dashboard-income-sub">+0% so với tháng trước</span>
+                            </div>
+                            <div class="card-glow-bg"></div>
+                        </div>
+                        <div class="stat-card expense-card">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Chi tiêu tháng này</h3>
+                                <p class="stat-value text-rose" id="dashboard-expense">0đ</p>
+                                <span class="stat-change negative" id="dashboard-expense-sub">+0% so với tháng trước</span>
+                            </div>
+                            <div class="card-glow-bg"></div>
+                        </div>
+                        <div class="stat-card budget-card">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Ngân sách còn lại</h3>
+                                <p class="stat-value text-violet" id="dashboard-budget">0đ</p>
+                                <span class="stat-change info" id="dashboard-budget-sub">Hạn mức chi khả dụng</span>
+                            </div>
+                            <div class="card-glow-bg"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Grid Details -->
+                    <div class="dashboard-grid">
+                        <!-- Chart Summary Box -->
+                        <div class="glass-panel main-chart-box">
+                            <div class="panel-header">
+                                <h2>Xu Hướng Thu - Chi</h2>
+                                <div class="panel-actions">
+                                    <span class="badge badge-outline">30 ngày qua</span>
+                                </div>
+                            </div>
+                            <div class="chart-container-mini">
+                                <canvas id="miniCashflowChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Quick Add Widget -->
+                        <div class="glass-panel quick-add-panel">
+                            <div class="panel-header">
+                                <h2>Ghi Chép Nhanh</h2>
+                            </div>
+                            <form id="quick-add-form" class="premium-form">
+                                <div class="form-toggle-group">
+                                    <input type="radio" id="quick-type-expense" name="quick-type" value="expense" checked>
+                                    <label for="quick-type-expense" class="toggle-btn toggle-expense">Khoản Chi</label>
+                                    
+                                    <input type="radio" id="quick-type-income" name="quick-type" value="income">
+                                    <label for="quick-type-income" class="toggle-btn toggle-income">Khoản Thu</label>
+                                </div>
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="quick-amount">Số tiền (đ)</label>
+                                        <input type="number" id="quick-amount" placeholder="Ví dụ: 50000" required min="100" class="premium-input text-lg bold">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="quick-category">Danh mục</label>
+                                        <select id="quick-category" class="premium-select" required>
+                                            <!-- Dynamic options -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="quick-description">Ghi chú ngắn</label>
+                                    <input type="text" id="quick-description" placeholder="Bữa trưa, đổ xăng, lương..." class="premium-input">
+                                </div>
+                                <button type="submit" class="btn btn-emerald btn-full-width">
+                                    <span>Ghi Nhận Giao Dịch</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Recent Transactions -->
+                        <div class="glass-panel recent-txs-panel">
+                            <div class="panel-header">
+                                <h2>Giao Dịch Gần Đây</h2>
+                                <button class="btn btn-text" id="view-all-txs-btn">Xem tất cả</button>
+                            </div>
+                            <div class="tx-list-compact" id="dashboard-recent-list">
+                                <!-- Dynamic transactions -->
+                            </div>
+                        </div>
+
+                        <!-- Budget Gauges -->
+                        <div class="glass-panel budget-summary-panel">
+                            <div class="panel-header">
+                                <h2>Cảnh Báo Hạn Mức Ngân Sách</h2>
+                                <button class="btn btn-text" id="view-all-budgets-btn">Chi tiết</button>
+                            </div>
+                            <div class="budget-progress-list" id="dashboard-budget-list">
+                                <!-- Dynamic budgets list -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: TRANSACTIONS -->
+                <section id="tab-transactions" class="tab-pane">
+                    <div class="section-title-bar">
+                        <h2>Sổ Giao Dịch Chi Tiết</h2>
+                        <button class="btn btn-primary" id="btn-add-tx-trigger">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Thêm Giao Dịch Mới</span>
+                        </button>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div class="glass-panel filter-panel">
+                        <div class="filter-grid">
+                            <div class="form-group">
+                                <label for="filter-search">Tìm kiếm</label>
+                                <input type="text" id="filter-search" placeholder="Tìm theo ghi chú..." class="premium-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-type">Loại giao dịch</label>
+                                <select id="filter-type" class="premium-select">
+                                    <option value="all">Tất cả</option>
+                                    <option value="income">Chỉ Khoản Thu</option>
+                                    <option value="expense">Chỉ Khoản Chi</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-category">Danh mục</label>
+                                <select id="filter-category" class="premium-select">
+                                    <option value="all">Tất cả danh mục</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-member">Người thực hiện</label>
+                                <select id="filter-member" class="premium-select">
+                                    <option value="all">Cả gia đình</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-time">Thời gian</label>
+                                <select id="filter-time" class="premium-select">
+                                    <option value="this-month">Tháng này</option>
+                                    <option value="last-month">Tháng trước</option>
+                                    <option value="last-30-days">30 ngày qua</option>
+                                    <option value="all-time">Tất cả thời gian</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions List Panel -->
+                    <div class="glass-panel transactions-table-panel">
+                        <div class="table-responsive">
+                            <table class="premium-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ngày tạo</th>
+                                        <th>Người chi</th>
+                                        <th>Danh mục</th>
+                                        <th>Mô tả / Ghi chú</th>
+                                        <th>Phương thức</th>
+                                        <th class="text-right">Số tiền (đ)</th>
+                                        <th class="text-center">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-tbody">
+                                    <!-- Dynamic Transaction Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-empty-state hidden" id="tx-empty-state">
+                            <div class="empty-icon">📂</div>
+                            <h3>Không tìm thấy giao dịch nào</h3>
+                            <p>Hãy thử thay đổi bộ lọc hoặc thêm giao dịch mới để bắt đầu.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: REPORTS -->
+                <section id="tab-reports" class="tab-pane">
+                    <div class="section-title-bar">
+                        <h2>Báo Cáo Tài Chính Chi Tiết</h2>
+                        <div class="report-filters">
+                            <select id="report-period-select" class="premium-select">
+                                <option value="this-month">Tháng này</option>
+                                <option value="last-month">Tháng trước</option>
+                                <option value="last-3-months">3 tháng qua</option>
+                                <option value="all-time">Tất cả thời gian</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="reports-grid">
+                        <!-- Chart 1: Main Trend (Line) -->
+                        <div class="glass-panel chart-card full-width-chart">
+                            <div class="panel-header">
+                                <h3>Xu hướng Dòng tiền (Thu nhập vs Chi tiêu)</h3>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chartCashflowTrend"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Category distribution (Doughnut) -->
+                        <div class="glass-panel chart-card">
+                            <div class="panel-header">
+                                <h3>Phân tích Cơ cấu Chi tiêu</h3>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chartCategoryShare"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 3: Member comparison (Bar) -->
+                        <div class="glass-panel chart-card">
+                            <div class="panel-header">
+                                <h3>So sánh Chi tiêu giữa các Thành viên</h3>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chartMemberComparison"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: BUDGETS -->
+                <section id="tab-budgets" class="tab-pane">
+                    <div class="section-title-bar">
+                        <h2>Quản Lý Hạn Mức Chi Tiêu (Ngân Sách)</h2>
+                        <button class="btn btn-primary" id="btn-budget-setup-trigger">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="12" y2="12"></line></svg>
+                            <span>Thiết Lập Ngân Sách</span>
+                        </button>
+                    </div>
+
+                    <div class="glass-panel intro-panel">
+                        <div class="intro-content">
+                            <div class="intro-icon">💡</div>
+                            <div class="intro-text">
+                                <h3>Lập Ngân sách thông minh</h3>
+                                <p>Thiết lập hạn mức chi tiêu hàng tháng cho từng danh mục để kiểm soát tài chính gia đình hiệu quả. Hệ thống sẽ tự động gửi cảnh báo đổi màu trực quan khi chi tiêu chạm ngưỡng cảnh báo (80% màu Vàng, 100% màu Đỏ).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Budgets Master List Grid -->
+                    <div class="budgets-master-grid" id="budgets-full-grid">
+                        <!-- Dynamic budget blocks -->
+                    </div>
+                </section>
+
+                <!-- SECTION 5: FAMILY MEMBERS & SETTINGS -->
+                <section id="tab-settings" class="tab-pane">
+                    <div class="section-title-bar">
+                        <h2>Gia Đình & Cài Đặt Dữ Liệu</h2>
+                    </div>
+
+                    <div class="settings-layout-grid">
+                        <!-- Left Panel: Family Members -->
+                        <div class="glass-panel family-members-panel">
+                            <div class="panel-header">
+                                <h3>Thành Viên Trong Gia Đình</h3>
+                                <button class="btn btn-sm btn-outline" id="btn-add-member-trigger">
+                                    <span>Thêm thành viên</span>
+                                </button>
+                            </div>
+                            <div class="family-members-list" id="settings-members-list">
+                                <!-- Dynamic members listing -->
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Data settings -->
+                        <div class="glass-panel data-management-panel">
+                            <div class="panel-header">
+                                <h3>Quản Lý Dữ Liệu</h3>
+                            </div>
+                            <div class="settings-group-list">
+                                <div class="settings-item">
+                                    <div class="settings-item-desc">
+                                        <h4>Nạp dữ liệu mẫu (Demo Data)</h4>
+                                        <p>Nạp ngay dữ liệu giả lập thu chi và thành viên để chạy thử ứng dụng một cách chân thực nhất.</p>
+                                    </div>
+                                    <button class="btn btn-secondary" id="btn-load-demo">
+                                        <span>Nạp dữ liệu mẫu</span>
+                                    </button>
+                                </div>
+                                
+                                <div class="settings-item">
+                                    <div class="settings-item-desc">
+                                        <h4>Xuất dữ liệu dự án</h4>
+                                        <p>Sao lưu toàn bộ giao dịch, thành viên và ngân sách ra các định dạng file thông dụng.</p>
+                                    </div>
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-emerald" id="btn-export-csv">Xuất CSV (Excel)</button>
+                                        <button class="btn btn-sm btn-violet" id="btn-export-json">Sao lưu JSON</button>
+                                    </div>
+                                </div>
+
+                                <div class="settings-item">
+                                    <div class="settings-item-desc">
+                                        <h4>Nhập dữ liệu dự án</h4>
+                                        <p>Khôi phục dữ liệu từ một file JSON đã sao lưu trước đó.</p>
+                                    </div>
+                                    <div class="import-container">
+                                        <label for="import-json-file" class="btn btn-sm btn-outline custom-file-upload">
+                                            Chọn file JSON
+                                        </label>
+                                        <input type="file" id="import-json-file" accept=".json" style="display:none;">
+                                        <span id="import-file-name" class="file-name-text">Chưa chọn file</span>
+                                        <button class="btn btn-sm btn-primary hidden" id="btn-import-confirm">Nhập dữ liệu</button>
+                                    </div>
+                                </div>
+
+                                <div class="settings-item caution-item">
+                                    <div class="settings-item-desc">
+                                        <h4>Xóa toàn bộ dữ liệu</h4>
+                                        <p>Cảnh báo: Hành động này sẽ xóa toàn bộ giao dịch, thành viên và ngân sách. Ứng dụng sẽ quay lại trạng thái trắng ban đầu.</p>
+                                    </div>
+                                    <button class="btn btn-danger" id="btn-reset-app">
+                                        <span>Đặt lại ứng dụng</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: QUICK ADD / ADD / EDIT TRANSACTION -->
+    <div class="modal-overlay" id="tx-modal">
+        <div class="modal-card glassmorphism-modal">
+            <div class="modal-header">
+                <h3 id="tx-modal-title">Ghi Nhận Giao Dịch</h3>
+                <button class="btn-close" id="btn-tx-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="tx-form" class="premium-form">
+                    <input type="hidden" id="tx-edit-id">
+                    
+                    <div class="form-toggle-group-large">
+                        <input type="radio" id="tx-type-expense" name="tx-type" value="expense" checked>
+                        <label for="tx-type-expense" class="toggle-btn toggle-expense">Khoản Chi (Expense)</label>
+                        
+                        <input type="radio" id="tx-type-income" name="tx-type" value="income">
+                        <label for="tx-type-income" class="toggle-btn toggle-income">Khoản Thu (Income)</label>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="tx-amount">Số tiền chi tiết (đ) *</label>
+                            <input type="number" id="tx-amount" placeholder="Nhập số tiền..." required min="100" class="premium-input text-lg bold">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tx-date">Ngày thực hiện *</label>
+                            <input type="date" id="tx-date" required class="premium-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tx-category">Danh mục phân loại *</label>
+                            <select id="tx-category" class="premium-select" required>
+                                <!-- Dynamic options -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tx-member">Thành viên giao dịch *</label>
+                            <select id="tx-member" class="premium-select" required>
+                                <!-- Dynamic options -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tx-method">Phương thức thanh toán</label>
+                            <select id="tx-method" class="premium-select">
+                                <option value="Tiền mặt">💵 Tiền mặt</option>
+                                <option value="Thẻ tín dụng/ATM">💳 Thẻ ngân hàng</option>
+                                <option value="Chuyển khoản">📱 Chuyển khoản (Momo/Internet Banking)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tx-description">Ghi chú cụ thể</label>
+                            <input type="text" id="tx-description" placeholder="Ví dụ: Mua sắm siêu thị cuối tuần..." class="premium-input">
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="btn-tx-modal-cancel">Hủy bỏ</button>
+                        <button type="submit" class="btn btn-primary" id="btn-tx-submit">
+                            <span>Lưu Giao Dịch</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT FAMILY MEMBER -->
+    <div class="modal-overlay" id="member-modal">
+        <div class="modal-card glassmorphism-modal compact-modal">
+            <div class="modal-header">
+                <h3 id="member-modal-title">Thêm Thành Viên</h3>
+                <button class="btn-close" id="btn-member-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="member-form" class="premium-form">
+                    <input type="hidden" id="member-edit-id">
+                    
+                    <div class="form-group">
+                        <label for="member-name">Họ và Tên *</label>
+                        <input type="text" id="member-name" placeholder="Ví dụ: Bé Vy, Mẹ Lan..." required class="premium-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="member-role">Vai trò / Chức danh *</label>
+                        <select id="member-role" class="premium-select" required>
+                            <option value="Chủ hộ">Chủ hộ</option>
+                            <option value="Vợ/Chồng">Vợ/Chồng</option>
+                            <option value="Con cái">Con cái</option>
+                            <option value="Người thân">Người thân khác</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Màu sắc đại diện</label>
+                        <div class="color-picker-grid" id="member-color-selector">
+                            <!-- Radio colors -->
+                            <input type="radio" name="member-color" value="violet" id="col-violet" checked class="hidden-color-radio">
+                            <label for="col-violet" class="color-dot col-violet"></label>
+
+                            <input type="radio" name="member-color" value="emerald" id="col-emerald" class="hidden-color-radio">
+                            <label for="col-emerald" class="color-dot col-emerald"></label>
+
+                            <input type="radio" name="member-color" value="rose" id="col-rose" class="hidden-color-radio">
+                            <label for="col-rose" class="color-dot col-rose"></label>
+
+                            <input type="radio" name="member-color" value="amber" id="col-amber" class="hidden-color-radio">
+                            <label for="col-amber" class="color-dot col-amber"></label>
+
+                            <input type="radio" name="member-color" value="cyan" id="col-cyan" class="hidden-color-radio">
+                            <label for="col-cyan" class="color-dot col-cyan"></label>
+
+                            <input type="radio" name="member-color" value="fuchsia" id="col-fuchsia" class="hidden-color-radio">
+                            <label for="col-fuchsia" class="color-dot col-fuchsia"></label>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="btn-member-modal-cancel">Hủy</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span>Lưu thành viên</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SET BUDGET -->
+    <div class="modal-overlay" id="budget-modal">
+        <div class="modal-card glassmorphism-modal compact-modal">
+            <div class="modal-header">
+                <h3>Thiết Lập Ngân Sách Danh Mục</h3>
+                <button class="btn-close" id="btn-budget-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="budget-form" class="premium-form">
+                    <div class="form-group">
+                        <label for="budget-category">Danh mục chi tiêu *</label>
+                        <select id="budget-category" class="premium-select" required>
+                            <!-- Dynamic expense categories only -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget-amount">Hạn mức chi tối đa hàng tháng (đ) *</label>
+                        <input type="number" id="budget-amount" placeholder="Nhập hạn mức..." required min="1000" class="premium-input text-lg bold">
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="btn-budget-modal-cancel">Hủy</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span>Áp dụng ngân sách</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Javascript -->
+    <script src="app.js"></script>
+</body>
+</html>
